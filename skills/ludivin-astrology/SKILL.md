@@ -28,7 +28,7 @@ Birth tools need `date` (YYYY-MM-DD), `time` (HH:mm, local), `timezone` (IANA, s
 **Birth time unknown.** If the person says they do not know it, do not ask again: call with `12:00` and say so. Then:
 
 - Leave out the Ascendant, Midheaven, houses, Lots and day or night chart: they would be invented.
-- Of the Moon, keep only the sign. It can be about 7° off, so an aspect shown as exact may not be. Check with `get_ingresses` (`body: "moon"`) over the local birth day whether it changed sign; if it did, give both possibilities and the time of the change.
+- Of the Moon, keep only the sign. It can be about 7° off, so a tight aspect may not be one. Check with `get_ingresses` (`body: "moon"`) over the local birth day whether it changed sign; if it did, give both possibilities and the time of the change.
 - In `get_transit_dates`, set `natalPoints` without `moon`, `ascendant` and `milieuDuCiel`.
 - For two people, use only the angles of the person whose time is known, and leave out every aspect to the other's Moon. In the composite chart, ignore the Moon.
 
@@ -52,7 +52,7 @@ Suggest looking for the time on the birth record.
 | Eclipses | `get_next_eclipse`, then `get_eclipse_details` at its `maximumUTC` |
 | The sky at a given date, without a birth chart | `get_planet_positions`, `get_aspects` |
 | Life path number (numerology) | `get_life_path` |
-| Places in the world | `get_natal_chart`, then `get_astrocartography` with its `utcISO` |
+| Places in the world | `get_natal_chart`, then `get_astrocartography` with its `utcISO`, and `bodies` for the rising and setting lines of one or two planets |
 | "Are you sure of these positions?" | `validate_against_horizons` |
 
 `get_natal_chart` uses the tropical zodiac and Placidus houses. Change them only if the user asks, and name the system used.
