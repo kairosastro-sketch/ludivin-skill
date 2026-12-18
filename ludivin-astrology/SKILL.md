@@ -25,7 +25,14 @@ Birth tools need `date` (YYYY-MM-DD), `time` (HH:mm, local), `timezone` (IANA, s
 - Pass the local birth time as given. Never convert it to UTC or correct for daylight saving: the server does it.
 - Instants (`datetime`, `after`, `from`, `start`, `end`) need a time zone: `2027-03-01T12:00:00Z`. A bare date means 00:00 UTC. To use the current moment in `get_transits` or `get_lunar_return`, leave the field out; never send an empty string.
 
-**Birth time unknown.** Call with `12:00` and say so. Then leave out the Ascendant, Midheaven, houses, Lots, day or night chart, and anything touching the angles: they would be invented. The same goes for one person of a couple. The Moon can be about 7° off, so leave out its looser aspects, and check with `get_ingresses` (`body: "moon"`) over the local birth day whether it changed sign. If it did, give both possibilities and the time of the change. Suggest looking for the time on the birth record.
+**Birth time unknown.** If the person says they do not know it, do not ask again: call with `12:00` and say so. Then:
+
+- Leave out the Ascendant, Midheaven, houses, Lots and day or night chart: they would be invented.
+- Of the Moon, keep only the sign. It can be about 7° off, so an aspect shown as exact may not be. Check with `get_ingresses` (`body: "moon"`) over the local birth day whether it changed sign; if it did, give both possibilities and the time of the change.
+- In `get_transit_dates`, set `natalPoints` without `moon`, `ascendant` and `milieuDuCiel`.
+- For two people, use only the angles of the person whose time is known, and leave out every aspect to the other's Moon. In the composite chart, ignore the Moon.
+
+Suggest looking for the time on the birth record.
 
 **Adjusted time.** If the result has `ajustementHeure` (or `ajustementsHeure` for two people), the birth time fell in a clock change. Tell the user which time was used and ask them to check it before relying on the Ascendant.
 
@@ -36,12 +43,15 @@ Birth tools need `date` (YYYY-MM-DD), `time` (HH:mm, local), `timezone` (IANA, s
 | Birth chart, Ascendant, "who am I" | `get_natal_chart` |
 | Today's sky, for everyone | `get_current_sky` (needs a place), `get_moon_phase` |
 | "What is happening for me now" | `get_natal_chart`, then `get_transits` |
+| "When exactly", the coming weeks or months | `get_transit_dates` over the period |
 | The year ahead | See below |
 | A period of one's life | `get_secondary_progressions`, `get_solar_arc` |
 | This month, emotionally | `get_lunar_return` |
-| Two people | `get_natal_chart` for each (synastry gives neither signs nor angles), `get_synastry`, then `get_composite_chart` for the bond itself. See below |
+| Two people | `get_synastry`, then `get_composite_chart` for the bond itself. See below |
 | Is a planet retrograde, when does it change sign | `get_retrograde_windows`, `get_ingresses` |
 | Eclipses | `get_next_eclipse`, then `get_eclipse_details` at its `maximumUTC` |
+| The sky at a given date, without a birth chart | `get_planet_positions`, `get_aspects` |
+| Life path number (numerology) | `get_life_path` |
 | Places in the world | `get_natal_chart`, then `get_astrocartography` with its `utcISO` |
 | "Are you sure of these positions?" | `validate_against_horizons` |
 
@@ -49,28 +59,37 @@ Birth tools need `date` (YYYY-MM-DD), `time` (HH:mm, local), `timezone` (IANA, s
 
 ### Two people
 
-Compare each person's planets with the other's Ascendant, Descendant (opposite the Ascendant) and Midheaven, from the two birth charts: the strongest link is often there. Keep the major aspects (conjunction, sextile, square, trine, opposition) within about 3°, and a wider one only if it supports a theme already present.
+`get_synastry` gives the signs of both people, the aspects between their planets (`aspects`) and those involving an Ascendant or Midheaven (`aspectsAngles`). The strongest link is often in `aspectsAngles`: an opposition to an Ascendant is a conjunction with the Descendant, the point of partnership. Keep the major aspects (conjunction, sextile, square, trine, opposition) within about 3°, between planets and angles first; the server also returns quincunxes, Chiron, Lilith and the nodes, which can stay out. Use a wider aspect only if it supports a theme already present.
+
+`get_composite_chart` gives positions only. Read the signs of its Sun, Moon and Venus, and at most one or two aspects within about 3° that you work out from the longitudes.
+
+If the kind of bond is not stated (couple, friends, family), do not assume it.
 
 ### The year ahead
 
 1. `get_natal_chart`, to know what the year touches.
-2. `get_solar_return` for the year. It starts on the birthday: for the months before it, also call the previous year. Ask where the person spends their birthday only if they have moved.
-3. `get_transits` on the 1st of each month. Keep Jupiter, Saturn, Uranus, Neptune and Pluto, to the Sun, Moon, Ascendant, Midheaven and personal planets.
-4. `get_next_eclipse` for `solar` and for `lunar`, repeated from the day after each `maximumUTC`. Stop when the result falls after the year, or when fewer than 29 days of the year are left. The result has no zodiac position: call `get_transits` at that `maximumUTC` to see whether the eclipse touches the chart.
-5. `get_solar_arc` and `get_secondary_progressions` at mid-year, to confirm a theme rather than add new ones. In the progressions, read the Moon first: it moves about 1° a month, so if it comes near an angle or a personal planet, estimate when. From the solar arc, keep only contacts to the Sun, the Moon and the angles.
+2. `get_transit_dates` from six months before the year to six months after it (`2026-07-01` to `2028-07-01` for 2027), so that a story that began earlier or ends later is seen whole. One call covers Jupiter to Pluto and gives, for each passage, the window within 1° (`du`, `au`), the exact instants (`exactUTC`, several if the planet goes back over the point) or, with no exact contact, the closest moment (`auPlusPres`).
+3. `get_solar_return` for the year. It starts on the birthday: for the months before it, also call the previous year. Read its Ascendant, the house of its Sun, and the planets near its angles. Ask where the person spends their birthday only if they have moved.
+4. `get_next_eclipse` for `solar` and for `lunar`, repeated from the day after each `maximumUTC`. Stop when the result falls after the year, or when fewer than 29 days of the year are left. Compare `position` with the natal chart: an eclipse matters when it falls within about 3° of a natal planet or angle, or opposite it.
+5. `get_solar_arc` and `get_secondary_progressions` at mid-year, to confirm a theme rather than add new ones. In the progressions, read the Moon first: it moves about 1° a month, so if it comes near an angle or a personal planet, call again near the estimated date before naming it. From the solar arc, keep only major aspects to the natal Sun, Moon and angles.
 
-This takes about 30 calls: run the independent ones together. For a quick overview, do steps 1 to 3 with one transit call every two months.
+This takes about a dozen calls: run the independent ones together. For a quick overview, do steps 1 and 2.
 
-Monthly sampling shows a period, not a day, and it can miss a passage:
+Reading the dates:
 
-- An orb that shrinks then grows was at its tightest in between. Check with a closer call before naming a date, and write "around 11 April".
-- Near a station, a slow planet can come close without ever being exact. Check with `get_retrograde_windows` before saying it is.
+- A passage lasts as long as its window. Speak of the period first, then of the exact day.
+- A `null` bound means the passage started before the period or continues after it. Say so.
+- With `auPlusPres`, the planet comes close without being exact: never call it exact.
+- The same planet, aspect and natal point can come back as separate passages a few months apart. Group them: they are one story in several steps, not separate events.
+- Build the answer on the passages that fall in the year asked about. Mention those outside it only to say where a story began or ends.
 
-If the user asks for dates, refine the five or so that matter most, then give one short table after the themes, with what each period supports.
+If the user asks for dates, give one short table after the themes with the five or so that matter most, and what each period supports.
+
+For Mars or faster planets, pass `bodies` and keep the period to a few months. The Moon is limited to 62 days. Without `get_transit_dates`, the server is older than 0.4.0: suggest updating it, and meanwhile call `get_transits` on the 1st of each month and say the dates are approximate.
 
 ### Choosing what matters
 
-Results are long: a transit call returns dozens of aspects. Choose, do not list.
+Results are long: a transit call can return dozens of aspects. Choose, do not list.
 
 - Keep three to five themes at most. A theme that several techniques point to comes first.
 - Prefer tight orbs, the Sun, the Moon, the angles and slow planets. Fast transits last hours or days: use them for today, not for a year.
