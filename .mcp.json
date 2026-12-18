@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ludivin": {
+      "type": "http",
+      "url": "https://ludivin.com/api/mcp"
+    }
+  }
+}

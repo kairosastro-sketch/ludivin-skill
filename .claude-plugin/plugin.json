@@ -1,0 +1,12 @@
+{
+  "name": "ludivin",
+  "displayName": "Ludivin Astrology",
+  "version": "1.0.0",
+  "description": "Birth charts, dated transits, returns, eclipses and compatibility, read from positions computed with NASA JPL's DE440 ephemeris. The sky is calculated by the Ludivin server, never guessed.",
+  "author": { "name": "Ludivin", "url": "https://ludivin.com" },
+  "homepage": "https://ludivin.com/en/notre-moteur",
+  "privacyPolicyUrl": "https://ludivin.com/en/confidentialite#mcp",
+  "repository": "https://github.com/kairosastro-sketch/ludivin-skill",
+  "license": "CC-BY-NC-4.0",
+  "keywords": ["astrology", "birth chart", "transits", "ephemeris", "synastry", "moon phase"]
+}
