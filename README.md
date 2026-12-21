@@ -22,7 +22,7 @@ The assistant answers in your language. The server's raw results are in French.
 
 - One skill, `ludivin-astrology`: plain text instructions, no script.
 - One remote MCP server, `https://ludivin.com/api/mcp`: 21 read-only calculation
-  tools. No account, no key, no payment.
+  tools. No account, key or payment during the beta.
 
 ## Install
 
